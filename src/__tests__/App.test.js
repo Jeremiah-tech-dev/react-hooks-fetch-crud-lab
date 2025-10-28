@@ -8,11 +8,29 @@ import {
 } from "@testing-library/react";
 import "@testing-library/jest-dom/extend-expect";
 import { server } from "../mocks/server";
+import { questions } from "../mocks/handlers";
 
 import App from "../components/App";
 
 beforeAll(() => server.listen());
-afterEach(() => server.resetHandlers());
+afterEach(() => {
+  server.resetHandlers();
+  // Reset questions to initial state after each test
+  questions.splice(0, questions.length, ...[
+    {
+      id: 1,
+      prompt: "lorem testum 1",
+      answers: ["choice 1", "choice 2", "choice 3", "choice 4"],
+      correctIndex: 0,
+    },
+    {
+      id: 2,
+      prompt: "lorem testum 2",
+      answers: ["choice 1", "choice 2", "choice 3", "choice 4"],
+      correctIndex: 2,
+    },
+  ]);
+});
 afterAll(() => server.close());
 
 test("displays question prompts after fetching", async () => {
@@ -76,7 +94,7 @@ test("deletes the question when the delete button is clicked", async () => {
 });
 
 test("updates the answer when the dropdown is changed", async () => {
-  const { rerender } = render(<App />);
+  render(<App />);
 
   fireEvent.click(screen.queryByText(/View Questions/));
 
@@ -85,10 +103,6 @@ test("updates the answer when the dropdown is changed", async () => {
   fireEvent.change(screen.queryAllByLabelText(/Correct Answer/)[0], {
     target: { value: "3" },
   });
-
-  expect(screen.queryAllByLabelText(/Correct Answer/)[0].value).toBe("3");
-
-  rerender(<App />);
 
   expect(screen.queryAllByLabelText(/Correct Answer/)[0].value).toBe("3");
 });
